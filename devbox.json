@@ -1,0 +1,11 @@
+{
+  "packages": ["python@3.12", "uv@latest"],
+  "shell": {
+    "init_hook": ["source .venv/bin/activate 2>/dev/null || true"],
+    "scripts": {
+      "install": "uv pip install -e . pytest",
+      "test": "python -m pytest freeathome_mcp/ -v --tb=short",
+      "test-unit": "python -m pytest freeathome_mcp/tests/test_core.py freeathome_mcp/tests/test_mcp.py -v --tb=short"
+    }
+  }
+}

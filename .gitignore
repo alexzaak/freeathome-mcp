@@ -1,0 +1,7 @@
+.venv/
+.devbox/
+__pycache__/
+*.egg-info/
+.env
+*.env
+.pytest_cache/
