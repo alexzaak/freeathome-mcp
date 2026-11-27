@@ -107,6 +107,22 @@ freeathome dim <device> <channel> 30 --yes
 `--json` gives machine output. Writes need `--yes` (or `--dry-run`); exit code 3 means the
 write was sent but not verified. With no arguments, the CLI starts a REPL.
 
+## Backups
+
+The local REST API has no backup endpoints, so `freeathome backup` uses the SysAP's
+XMPP-over-WebSocket RPC (`/xmpp-websocket/`, SCRAM-SHA-1 login with the same user), like the
+web UI does. Read-only: it never creates, restores or deletes backups.
+
+```bash
+freeathome backup list                          # id, date, name, creator, firmware, size
+freeathome backup export --dir ~/fah-backups    # every stored backup; existing files are skipped
+freeathome backup export --dir ~/fah-backups --latest
+```
+
+Files are named `free@home_<YYYYMMDDTHHMM>_<name>_<signature>.fhbackup` and are the same
+bytes the web UI saves via "Exportieren" (`RemoteInterface.getBackup`). They contain the full
+installation configuration: store them like secrets. CLI only, not exposed as an MCP tool.
+
 ## Development
 
 ```bash

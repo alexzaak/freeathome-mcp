@@ -5,7 +5,7 @@
     "scripts": {
       "install": "uv pip install -e . pytest",
       "test": "python -m pytest freeathome_mcp/ -v --tb=short",
-      "test-unit": "python -m pytest freeathome_mcp/tests/test_core.py freeathome_mcp/tests/test_mcp.py -v --tb=short"
+      "test-unit": "python -m pytest freeathome_mcp/tests/test_core.py freeathome_mcp/tests/test_mcp.py freeathome_mcp/tests/test_backup.py -v --tb=short"
     }
   }
 }

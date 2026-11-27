@@ -10,6 +10,7 @@ import sys
 
 import click
 
+from freeathome_mcp.core import backup as backup_core
 from freeathome_mcp.core import control, model
 from freeathome_mcp.utils.fah_backend import Client, Config, FahError
 
@@ -191,6 +192,51 @@ def blind_stop(ctx, device, channel, yes, dry_run):
 def setpoint(ctx, device, channel, celsius, yes, dry_run):
     """Set room thermostat setpoint (°C, 0.5 steps)."""
     _write(ctx, control.set_setpoint, yes, dry_run, device, channel, celsius)
+
+
+@cli.group()
+def backup():
+    """SysAP configuration backups (read-only: list and export)."""
+
+
+def _rpc(ctx):
+    from freeathome_mcp.utils.fah_xmpp import XmppRpc
+    return XmppRpc(Config(host=ctx.obj.get("host")))
+
+
+@backup.command("list")
+@click.pass_context
+def backup_list(ctx):
+    """List backups stored on the SysAP."""
+    def human(bs):
+        for b in bs:
+            click.echo(f"{b['id']:>3}  {b['date'] or '?':<16}  {b['name']:<26} "
+                       f"{b['user']:<12} fw {b['firmware']:<14} {b['size']:>9} B")
+    try:
+        with _rpc(ctx) as rpc:
+            _out(ctx, backup_core.list_backups(rpc), human)
+    except (FahError, ValueError) as e:
+        _fail(e)
+
+
+@backup.command("export")
+@click.option("--dir", "directory", required=True, type=click.Path(file_okay=False),
+              help="Target directory; existing files are not overwritten.")
+@click.option("--latest", is_flag=True, help="Only the newest backup.")
+@click.pass_context
+def backup_export(ctx, directory, latest):
+    """Save backups as .fhbackup files (same format as the web UI export)."""
+    def human(bs):
+        for b in bs:
+            click.echo(f"{b['status']:<8} {b['file']}")
+    try:
+        with _rpc(ctx) as rpc:
+            res = backup_core.export_backups(rpc, directory, latest)
+    except (FahError, ValueError, OSError) as e:
+        _fail(e)
+    if not res:
+        _fail("no backups found on the SysAP")
+    _out(ctx, res, human)
 
 
 @cli.command()
